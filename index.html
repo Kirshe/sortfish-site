@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sortfish — small classifiers you can own</title>
+<meta name="description" content="Train a small classifier on your own labelled data, see the real numbers, and run it on your own hardware. No cloud, no per-call API bill.">
+<style>
+  :root{
+    --ink:#10151b; --body:#3a444f; --muted:#69747f; --line:#e3e8ee;
+    --bg:#fbfcfd; --card:#ffffff; --accent:#1f5f8b; --accent-soft:#eef4f9;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--body);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{border-bottom:1px solid var(--line);background:rgba(251,252,253,.9);position:sticky;top:0;backdrop-filter:blur(8px);z-index:5}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px}
+  .brand{font-weight:700;color:var(--ink);letter-spacing:-.01em;font-size:17px}
+  .brand span{color:var(--accent)}
+  nav{display:flex;gap:18px;font-size:14px}
+  nav a{color:var(--muted)}
+  nav a:hover{color:var(--ink);text-decoration:none}
+
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  h1{font-size:clamp(30px,5.2vw,44px);line-height:1.14;letter-spacing:-.025em;color:var(--ink);margin:0 0 18px;font-weight:750}
+  h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 22px}
+  h3{font-size:17px;color:var(--ink);margin:0 0 8px;font-weight:650}
+  p{margin:0 0 14px}
+  .lead{font-size:clamp(17px,2.3vw,19px);color:var(--body);max-width:62ch}
+  .hero{padding:64px 0 56px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:7px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .btn:hover{text-decoration:none;border-color:#c9d3dd}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:#000}
+  code,kbd{font-family:var(--mono);font-size:.9em;background:#f1f4f7;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#243040}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+  .card p{margin:0;font-size:15px;color:var(--body)}
+
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:18px}
+  .steps li{position:relative;padding-left:46px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;border:1px solid #d8e6f1}
+  .steps strong{display:block;color:var(--ink);font-weight:650;margin-bottom:2px}
+
+  .limits{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+  .limits li{padding-left:22px;position:relative}
+  .limits li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:1.5px;background:#b0bcc8}
+  .limits strong{color:var(--ink);font-weight:650}
+
+  .offer{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:24px}
+  .offer ul{margin:10px 0 16px;padding-left:20px}
+  .offer li{margin-bottom:6px}
+  .small{font-size:14px;color:var(--muted)}
+  footer{padding:34px 0 46px;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center}
+  .tag{display:inline-block;font-size:12.5px;color:var(--accent);background:var(--accent-soft);border:1px solid #dbe7f1;border-radius:999px;padding:3px 10px;margin-bottom:18px;font-weight:600;letter-spacing:.02em}
+  @media (max-width:560px){nav{display:none}.hero{padding:44px 0 40px}section{padding:44px 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">sort<span>fish</span></div>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+      <a href="#work">Work with me</a>
+      <a href="https://github.com/Kirshe/sortfish">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="tag">Self-hosted · AGPL-3.0 · exports as ONNX or Python</div>
+    <h1>Classify your data without sending it anywhere.</h1>
+    <p class="lead">sortfish trains a small classifier on a few hundred of your own labelled examples, shows you how well it actually performs, and gives you a model you can run on your own machine. No prompt engineering, no per-call API bill, no data leaving your network.</p>
+    <div class="cta">
+      <a class="btn primary" href="mailto:saurabhshirke0055@gmail.com?subject=sortfish%20pilot">Talk about a pilot</a>
+      <a class="btn" href="https://github.com/Kirshe/sortfish">Read the code</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why not just use an LLM</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Most "AI features" are a four-way question</h3>
+        <p>Is this ticket a refund or a bug, is this invoice approved or rejected, does this photo show the right product. An LLM is an expensive, slow, leaky way to answer that.</p>
+      </div>
+      <div class="card">
+        <h3>The data is the problem</h3>
+        <p>Support tickets, claim documents, invoices, patient records. Sending them to a hosted API is a procurement conversation, and often a short one that ends in no.</p>
+      </div>
+      <div class="card">
+        <h3>You can't verify a black box</h3>
+        <p>What does 91% mean? On which labels, on how much data, with what leaking between train and test? A classifier you own comes with numbers you can audit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Bring examples</strong> A CSV of <code>text,label</code>, a ZIP of labelled images, or a handful typed in by hand. Labels are discovered from your data — no schema to invent first.</li>
+      <li><strong>Validate before you train</strong> Related examples are grouped (duplicates, same customer, same photo series) so the validation split cannot leak. Datasets that cannot be split honestly are refused, not trained on anyway.</li>
+      <li><strong>Look at the numbers</strong> Every run produces per-label precision, recall and a confusion matrix before anything is promoted. Not one flattering accuracy figure.</li>
+      <li><strong>Use it, then take it</strong> Call it with a classifier-scoped API key, or download a self-contained bundle — Python or a single ONNX file — and run predictions on your own hardware.</li>
+    </ol>
+  </section>
+
+  <section id="limits">
+    <h2>What it is not</h2>
+    <ul class="limits">
+      <li><strong>Not generative.</strong> Classification and scoring only — no summaries, no free-text answers.</li>
+      <li><strong>Not fine-tuning a large model.</strong> Small, fast, inspectable models that run on a CPU. If your problem is "write a reply", this is the wrong tool.</li>
+      <li><strong>Not magic on twenty rows.</strong> Real use needs a few hundred labelled examples, at least two distinct labels, and at least three independent groups per label. Quality tracks your labels — that is why the evaluation exists.</li>
+      <li><strong>Not a hosted service yet.</strong> Paid tiers are a preview with no billing. The software runs on your infrastructure, or I run a pilot for you.</li>
+    </ul>
+    <p class="small" style="margin-top:22px">If your task is broad and general-purpose, a hosted decision model such as TypeSafe's Jev is the better tool and sortfish is not. sortfish is for one specific question, your data, your machine.</p>
+  </section>
+
+  <section id="work">
+    <h2>Work with me</h2>
+    <div class="offer">
+      <h3>Classifier pilot — two weeks, fixed scope</h3>
+      <ul>
+        <li>You bring up to 500 labelled examples; if they are stuck in PDFs, tickets or spreadsheets, getting them into a usable set is part of the work.</li>
+        <li>You get a trained model, an evaluation report with per-label precision and recall, and either a hosted API on your infrastructure or an ONNX bundle on your own hardware.</li>
+        <li>One revision round included. Nothing is charged before scope and price are agreed in writing.</li>
+      </ul>
+      <a class="btn primary" href="mailto:saurabhshirke0055@gmail.com?subject=sortfish%20pilot">saurabhshirke0055@gmail.com</a>
+      <p class="small" style="margin-top:14px">One sentence about what you want classified, and roughly how many examples you have, is enough to start.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>sortfish — built by Saurabh Shirke · AGPL-3.0 · commercial licence available</span>
+    <span><a href="https://github.com/Kirshe/sortfish">GitHub</a> · <a href="https://github.com/Kirshe/sortfish/blob/main/COMMERCIAL.md">Licensing</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
